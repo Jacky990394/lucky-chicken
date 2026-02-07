@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>小雞選號 2 (提示文字版)</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+        :root {
+            --cad-bg: #001529;
+            --cad-line: #ffffff;
+            --cad-text: #e0e0e0;
+            --cad-accent: #00ffff;
+            --cad-alert: #ffdd00;
+            --cad-input-red: #ff4444;
+            --grid-color: rgba(255, 255, 255, 0.1);
+        }
+
+        html, body {
+            height: auto;
+            min-height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        body {
+            background-color: var(--cad-bg);
+            background-image: 
+                linear-gradient(var(--grid-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: var(--cad-text);
+            font-family: 'Share Tech Mono', monospace;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 10px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .main-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            width: 100%;
+            max-width: 900px;
+        }
+
+        .container {
+            border: 2px solid var(--cad-line);
+            padding: 20px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+            position: relative;
+            box-sizing: border-box; 
+            order: 1;
+        }
+
+        .custom-panel {
+            width: 100%;
+            max-width: 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding-top: 10px;
+            order: 2;
+        }
+
+        .custom-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .row-index {
+            color: var(--cad-input-red);
+            font-size: 1.5em;
+            width: 20px;
+            text-align: center;
+        }
+
+        .custom-input {
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid var(--cad-input-red);
+            color: var(--cad-text);
+            padding: 10px;
+            font-family: 'Share Tech Mono', monospace; /* 英文用工程字體 */
+            font-size: 1.1em;
+            outline: none;
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        /* 針對 placeholder (提示文字) 設定顏色 */
+        .custom-input::placeholder {
+            color: rgba(255, 255, 255, 0.3); /* 半透明白色 */
+            font-family: sans-serif; /* 中文提示用一般字體比較清楚 */
+            font-size: 0.9em;
+        }
+
+        .custom-input:focus {
+            box-shadow: 0 0 8px var(--cad-input-red);
+            background: rgba(255, 68, 68, 0.1);
+        }
+
+        .corner {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border: 2px solid var(--cad-line);
+        }
+        .top-left { top: -2px; left: -2px; border-bottom: none; border-right: none; }
+        .top-right { top: -2px; right: -2px; border-bottom: none; border-left: none; }
+        .bottom-left { bottom: -2px; left: -2px; border-top: none; border-right: none; }
+        .bottom-right { bottom: -2px; right: -2px; border-top: none; border-left: none; }
+
+        h1 {
+            border-bottom: 1px double var(--cad-line);
+            padding-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 0;
+            font-size: 1.8em;
+            color: var(--cad-accent);
+            text-align: center;
+        }
+
+        .control-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .input-box {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 0.8em;
+            margin-bottom: 5px;
+            color: var(--cad-line);
+        }
+
+        .ctrl-input {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--cad-line);
+            color: var(--cad-accent);
+            padding: 8px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 1.1em;
+            outline: none;
+            width: 100%;
+            box-sizing: border-box;
+            border-radius: 0;
+        }
+
+        .ctrl-input:focus {
+            border-color: var(--cad-accent);
+            box-shadow: 0 0 5px var(--cad-accent);
+        }
+
+        #luckyVal {
+            border-color: var(--cad-alert);
+            color: var(--cad-alert);
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: rgba(0, 255, 255, 0.1);
+            border: 2px solid var(--cad-accent);
+            color: var(--cad-accent);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 1.2em;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.2s;
+            touch-action: manipulation;
+            border-radius: 0;
+        }
+
+        button:active {
+            background: var(--cad-accent);
+            color: var(--cad-bg);
+        }
+
+        button:disabled {
+            border-color: #555;
+            color: #555;
+            cursor: not-allowed;
+            background: transparent;
+        }
+
+        .display-area {
+            margin-top: 20px;
+            min-height: 120px;
+            border: 1px dashed var(--cad-line);
+            padding: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0, 20, 40, 0.5);
+        }
+
+        .number-ball {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid var(--cad-accent);
+            color: var(--cad-line);
+            padding: 5px 10px;
+            min-width: 40px;
+            min-height: 40px;
+            font-size: 1.1em;
+            border-radius: 8px;
+            white-space: nowrap;
+        }
+
+        .lucky-hit {
+            background-color: var(--cad-alert);
+            color: #000;
+            border-color: var(--cad-alert);
+            box-shadow: 0 0 15px var(--cad-alert);
+            font-weight: bold;
+            animation: pulse 0.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .status {
+            text-align: center;
+            font-size: 0.8em;
+            margin-top: 5px;
+            color: #888;
+            height: 1.2em;
+        }
+        
+        .deco-line {
+            height: 1px;
+            background: var(--cad-line);
+            margin: 15px 0;
+            opacity: 0.5;
+        }
+
+        #luckyPopup {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 20, 0, 0.95);
+            border: 4px solid var(--cad-alert);
+            padding: 30px;
+            z-index: 9999;
+            text-align: center;
+            box-shadow: 0 0 100px rgba(255, 221, 0, 0.6);
+            width: 70%;
+        }
+
+        #luckyPopup h2 {
+            color: var(--cad-alert);
+            margin: 0;
+            font-size: 1.5em;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            animation: blink 0.3s infinite;
+        }
+
+        @keyframes blink {
+            0% { opacity: 1; }
+            50% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="luckyPopup">
+        <h2>⚠️ Lucky ⚠️<br>幸運號碼</h2>
+    </div>
+
+    <div class="main-wrapper">
+        <div class="container">
+            <div class="corner top-left"></div>
+            <div class="corner top-right"></div>
+            <div class="corner bottom-left"></div>
+            <div class="corner bottom-right"></div>
+
+            <h1>小雞選號 2</h1>
+
+            <div class="control-group">
+                <div class="input-box">
+                    <label>START</label>
+                    <input type="number" id="minVal" value="1" class="ctrl-input">
+                </div>
+                <div class="input-box">
+                    <label>END</label>
+                    <input type="number" id="maxVal" value="6" class="ctrl-input">
+                </div>
+            </div>
+
+            <div class="control-group">
+                <div class="input-box">
+                    <label>QTY (挑選數量)</label>
+                    <input type="number" id="countVal" value="1" class="ctrl-input">
+                </div>
+                <div class="input-box">
+                    <label style="color:var(--cad-alert)">TARGET</label>
+                    <input type="number" id="luckyVal" placeholder="選填" class="ctrl-input">
+                </div>
+            </div>
+
+            <button id="startBtn" onclick="startGeneration()">
+                EXECUTE (運算)
+            </button>
+            
+            <div class="status" id="statusText">READY...</div>
+
+            <div class="deco-line"></div>
+
+            <div class="display-area" id="resultArea">
+                <span style="color: #555;">初始號碼、結束號碼和挑選數量皆可調整。1-6可中文輸入如：便當、炒麵</span>
+            </div>
+        </div>
+
+        <div class="custom-panel">
+            <div class="custom-row"><span class="row-index">1</span><input type="text" id="opt1" class="custom-input" placeholder="可自行輸入..."></div>
+            <div class="custom-row"><span class="row-index">2</span><input type="text" id="opt2" class="custom-input" placeholder="可自行輸入..."></div>
+            <div class="custom-row"><span class="row-index">3</span><input type="text" id="opt3" class="custom-input" placeholder="可自行輸入..."></div>
+            <div class="custom-row"><span class="row-index">4</span><input type="text" id="opt4" class="custom-input" placeholder="可自行輸入..."></div>
+            <div class="custom-row"><span class="row-index">5</span><input type="text" id="opt5" class="custom-input" placeholder="可自行輸入..."></div>
+            <div class="custom-row"><span class="row-index">6</span><input type="text" id="opt6" class="custom-input" placeholder="可自行輸入..."></div>
+        </div>
+    </div>
+
+    <script>
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playBeep() {
+            if (audioCtx.state === 'suspended') { audioCtx.resume(); }
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+
+            oscillator.type = 'square'; 
+            oscillator.frequency.setValueAtTime(880, audioCtx.currentTime); 
+            oscillator.frequency.exponentialRampToValueAtTime(110, audioCtx.currentTime + 0.5); 
+
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + 0.5);
+        }
+
+        function startGeneration() {
+            const minInput = document.getElementById('minVal');
+            const maxInput = document.getElementById('maxVal');
+            const countInput = document.getElementById('countVal');
+            const btn = document.getElementById('startBtn');
+            const resultArea = document.getElementById('resultArea');
+            const statusText = document.getElementById('statusText');
+
+            if (audioCtx.state === 'suspended') { audioCtx.resume(); }
+
+            // 1. 檢查右邊是否有自訂文字
+            let customItems = [];
+            for(let i=1; i<=6; i++) {
+                let val = document.getElementById('opt'+i).value.trim();
+                if(val !== "") customItems.push(val);
+            }
+
+            const count = parseInt(countInput.value);
+            let mode = 'NUMBER'; 
+
+            // 2. 決定模式
+            if (customItems.length > 0) {
+                mode = 'TEXT';
+                if (count > customItems.length) {
+                    alert("錯誤：選取數量不能大於選項總數！");
+                    return;
+                }
+            } else {
+                const min = parseInt(minInput.value);
+                const max = parseInt(maxInput.value);
+                if (min >= max || count > (max - min + 1) || count <= 0) {
+                    alert("數字範圍錯誤 Check Range!");
+                    return;
+                }
+            }
+
+            btn.disabled = true;
+            btn.innerText = "CALCULATING...";
+            statusText.innerText = mode === 'TEXT' ? "DECISION MAKING..." : "PROCESSING...";
+            
+            const duration = 2000; 
+            const endTime = Date.now() + duration;
+
+            const animationInterval = setInterval(() => {
+                let tempHtml = '';
+                for(let i=0; i<count; i++) {
+                    let randomDisplay = '';
+                    if (mode === 'TEXT') {
+                        randomDisplay = customItems[Math.floor(Math.random() * customItems.length)];
+                    } else {
+                        const min = parseInt(minInput.value);
+                        const max = parseInt(maxInput.value);
+                        randomDisplay = Math.floor(Math.random() * (max - min + 1)) + min;
+                    }
+                    tempHtml += `<div class="number-ball" style="opacity:0.6; border-style:dashed;">${randomDisplay}</div>`;
+                }
+                resultArea.innerHTML = tempHtml;
+
+                if (Date.now() > endTime) {
+                    clearInterval(animationInterval);
+                    if (mode === 'TEXT') {
+                        generateFinalText(customItems, count);
+                    } else {
+                        generateFinalNumbers(parseInt(minInput.value), parseInt(maxInput.value), count);
+                    }
+                }
+            }, 80); 
+        }
+
+        function generateFinalText(items, count) {
+            const btn = document.getElementById('startBtn');
+            const resultArea = document.getElementById('resultArea');
+            const statusText = document.getElementById('statusText');
+
+            let shuffled = items.sort(() => 0.5 - Math.random());
+            let selected = shuffled.slice(0, count);
+
+            let finalHtml = '';
+            selected.forEach(item => {
+                finalHtml += `<div class="number-ball" style="border-color:var(--cad-accent); color:var(--cad-accent);">${item}</div>`;
+            });
+
+            resultArea.innerHTML = finalHtml;
+            btn.disabled = false;
+            btn.innerText = "EXECUTE (運算)";
+            statusText.innerText = "DECISION COMPLETE.";
+            
+            playBeep(); 
+        }
+
+        function generateFinalNumbers(min, max, count) {
+            const btn = document.getElementById('startBtn');
+            const resultArea = document.getElementById('resultArea');
+            const statusText = document.getElementById('statusText');
+            const luckyInput = document.getElementById('luckyVal');
+            const luckyTarget = parseInt(luckyInput.value);
+
+            const uniqueNumbers = new Set();
+            while(uniqueNumbers.size < count) {
+                const num = Math.floor(Math.random() * (max - min + 1)) + min;
+                uniqueNumbers.add(num);
+            }
+
+            const sortedNumbers = Array.from(uniqueNumbers).sort((a, b) => a - b);
+
+            let isLuckyHit = false;
+            if (!isNaN(luckyTarget) && uniqueNumbers.has(luckyTarget)) {
+                isLuckyHit = true;
+            }
+
+            let finalHtml = '';
+            sortedNumbers.forEach(num => {
+                if (num === luckyTarget) {
+                    finalHtml += `<div class="number-ball lucky-hit">${num}</div>`;
+                } else {
+                    finalHtml += `<div class="number-ball" style="border-color:var(--cad-accent); color:var(--cad-accent);">${num}</div>`;
+                }
+            });
+
+            resultArea.innerHTML = finalHtml;
+            btn.disabled = false;
+            btn.innerText = "EXECUTE (運算)";
+            
+            if (isLuckyHit) {
+                statusText.innerText = "MATCH FOUND!!!";
+                showLuckyPopup();
+                if (navigator.vibrate) { navigator.vibrate([200, 100, 200, 100, 500]); }
+                playBeep(); setTimeout(playBeep, 200); setTimeout(playBeep, 400);
+            } else {
+                statusText.innerText = "COMPLETE.";
+            }
+        }
+
+        function showLuckyPopup() {
+            const popup = document.getElementById('luckyPopup');
+            popup.style.display = 'block';
+            setTimeout(() => { popup.style.display = 'none'; }, 3000);
+        }
+    </script>
+</body>
+</html>
